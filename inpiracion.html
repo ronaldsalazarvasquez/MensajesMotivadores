@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Para Ti ❤️</title>
+    <!-- Tailwind CSS para diseño rápido y bonito -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente bonita (Google Fonts) -->
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Iconos (Lucide) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Confetti para celebrar -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #fdf2f8; /* Rosa muy suave */
+            overscroll-behavior: none;
+        }
+        
+        /* Animaciones */
+        .fade-in { animation: fadeIn 0.5s ease-out forwards; }
+        .slide-up { animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .pop-in { animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        .spin-slow { animation: spin 3s linear infinite; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        /* Estilo tarjeta cristal */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+        }
+
+        .mood-btn:active { transform: scale(0.95); }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center text-gray-800 p-4 selection:bg-pink-200">
+
+    <div id="app" class="w-full max-w-md relative">
+        <!-- SECCIÓN 1: BIENVENIDA / NOMBRE (Solo se muestra si no hay nombre guardado) -->
+        <section id="login-screen" class="glass-card rounded-3xl p-8 text-center slide-up hidden">
+            <div class="mb-6 flex justify-center">
+                <div class="bg-pink-100 p-4 rounded-full">
+                    <i data-lucide="heart" class="w-10 h-10 text-pink-500 fill-pink-500 animate-pulse"></i>
+                </div>
+            </div>
+            <h1 class="text-2xl font-bold text-gray-700 mb-2">¡Hola!</h1>
+            <p class="text-gray-500 mb-6 text-sm">He creado este pequeño rincón para acompañarte cada día. Primero, ¿cómo te gusta que te llamen?</p>
+            
+            <form onsubmit="saveName(event)" class="space-y-4">
+                <input type="text" id="nameInput" placeholder="Tu nombre o apodo..." 
+                    class="w-full px-4 py-3 rounded-xl border-2 border-pink-100 focus:border-pink-400 focus:outline-none bg-white/80 text-center text-lg placeholder-gray-400 transition-colors"
+                    required maxlength="15">
+                <button type="submit" 
+                    class="w-full bg-gradient-to-r from-pink-500 to-rose-400 text-white font-bold py-3 rounded-xl shadow-lg shadow-pink-500/30 active:scale-95 transition-transform">
+                    Comenzar
+                </button>
+            </form>
+        </section>
+
+        <!-- SECCIÓN 2: SELECTOR DE ÁNIMO -->
+        <section id="mood-screen" class="hidden">
+            <div class="glass-card rounded-3xl p-6 shadow-xl slide-up">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <p class="text-xs font-bold text-pink-500 uppercase tracking-wider">Buenos días / tardes</p>
+                        <h2 class="text-2xl font-bold text-gray-800">Hola, <span id="display-name" class="text-pink-600">Amor</span> ✨</h2>
+                    </div>
+                    <button onclick="resetApp()" class="text-gray-400 hover:text-pink-500 transition-colors">
+                        <i data-lucide="settings-2" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <p class="text-center text-gray-600 mb-6 font-medium">¿Cómo te sientes en este momento?</p>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <!-- Botones de ánimo -->
+                    <button onclick="generateAndShowCard('feliz')" class="mood-btn bg-yellow-50 hover:bg-yellow-100 border border-yellow-200 p-4 rounded-2xl flex flex-col items-center gap-2 transition-colors">
+                        <span class="text-4xl">😄</span>
+                        <span class="font-bold text-yellow-700 text-sm">Feliz</span>
+                    </button>
+                    <button onclick="generateAndShowCard('triste')" class="mood-btn bg-blue-50 hover:bg-blue-100 border border-blue-200 p-4 rounded-2xl flex flex-col items-center gap-2 transition-colors">
+                        <span class="text-4xl">🥺</span>
+                        <span class="font-bold text-blue-700 text-sm">Triste</span>
+                    </button>
+                    <button onclick="generateAndShowCard('cansado')" class="mood-btn bg-purple-50 hover:bg-purple-100 border border-purple-200 p-4 rounded-2xl flex flex-col items-center gap-2 transition-colors">
+                        <span class="text-4xl">😮‍💨</span>
+                        <span class="font-bold text-purple-700 text-sm">Cansado/a</span>
+                    </button>
+                    <button onclick="generateAndShowCard('estresado')" class="mood-btn bg-red-50 hover:bg-red-100 border border-red-200 p-4 rounded-2xl flex flex-col items-center gap-2 transition-colors">
+                        <span class="text-4xl">🤯</span>
+                        <span class="font-bold text-red-700 text-sm">Estresado/a</span>
+                    </button>
+                    <button onclick="generateAndShowCard('enamorado')" class="mood-btn bg-pink-50 hover:bg-pink-100 border border-pink-200 p-4 rounded-2xl flex flex-col items-center gap-2 transition-colors">
+                        <span class="text-4xl">🥰</span>
+                        <span class="font-bold text-pink-700 text-sm">Love</span>
+                    </button>
+                    <button onclick="generateAndShowCard('motivado')" class="mood-btn bg-green-50 hover:bg-green-100 border border-green-200 p-4 rounded-2xl flex flex-col items-center gap-2 transition-colors">
+                        <span class="text-4xl">🚀</span>
+                        <span class="font-bold text-green-700 text-sm">A por todo</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 3: LA TARJETA RESULTADO -->
+        <section id="card-result" class="hidden relative perspective-1000">
+            <div class="glass-card rounded-3xl p-8 text-center shadow-2xl pop-in border-t-4 transition-all duration-300" id="card-border">
+                
+                <div class="absolute -top-6 left-1/2 transform -translate-x-1/2 bg-white p-3 rounded-full shadow-lg text-4xl animate-bounce" id="card-icon">
+                    ✨
+                </div>
+
+                <div class="mt-8 mb-6">
+                    <h3 class="text-xl font-bold mb-2" id="card-title">Título</h3>
+                    <div class="w-12 h-1 bg-gray-200 mx-auto rounded-full mb-4"></div>
+                    
+                    <!-- Contenedor del mensaje generado -->
+                    <div class="min-h-[100px] flex items-center justify-center">
+                        <p class="text-lg text-gray-700 leading-relaxed italic" id="card-message">
+                            "Cargando mensaje..."
+                        </p>
+                    </div>
+                </div>
+
+                <div class="mt-8 pt-6 border-t border-gray-100 flex flex-col gap-3">
+                    <p class="text-xs text-gray-400 uppercase tracking-widest mb-2">Mensaje Generado para Ti</p>
+                    
+                    <button onclick="refreshMessage()" 
+                        class="w-full py-3 rounded-xl bg-gradient-to-r from-pink-50 to-purple-50 hover:from-pink-100 hover:to-purple-100 text-pink-600 font-bold text-sm transition-all border border-pink-100 flex items-center justify-center gap-2 group">
+                        <i data-lucide="refresh-cw" class="w-4 h-4 group-hover:rotate-180 transition-transform duration-500"></i>
+                        Nuevo Mensaje
+                    </button>
+
+                    <button onclick="goBack()" 
+                        class="w-full py-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-600 font-semibold text-sm transition-colors">
+                        Volver al inicio
+                    </button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- SCRIPT DE LÓGICA -->
+    <script>
+        // Inicializar iconos
+        lucide.createIcons();
+
+        // --- SISTEMA DE GENERACIÓN PROCEDURAL (PSEUDO-IA) ---
+        // Esto combina partes de oraciones para crear miles de mensajes únicos.
+        
+        const textParts = {
+            openers: [
+                "Mi amor {name},", "{name} de mi vida,", "Cielo,", "Hola corazón,", "Mi {name} favorita,", 
+                "Amor mío,", "Preciosura,", "Mi pequeña gran guerrera {name},", "Oye bonita,", "Solo para ti, {name},"
+            ],
+            // TRISTE
+            triste: {
+                empathy: [
+                    "siento en mi pecho que hoy no es tu mejor día,", "sé que a veces el mundo pesa un poco más de la cuenta,", 
+                    "me duele saber que estás pasando por un momento gris,", "aunque no pueda abrazarte físicamente ahora mismo,",
+                    "noto que tu brillo está un poquito apagado hoy,", "está bien no estar bien a veces,"
+                ],
+                support: [
+                    "pero quiero recordarte que eres mucho más fuerte que cualquier tristeza.", "pero tu luz interior es infinita y esto pasará.",
+                    "pero recuerda que después de la tormenta siempre sale el sol, y yo seré tu paraguas.", 
+                    "y quiero que sepas que no estás sola en esto, mi mano sostiene la tuya.",
+                    "pero eres increíblemente valiente, incluso cuando te sientes frágil."
+                ],
+                closer: [
+                    "Te amo con toda mi alma, respira profundo.", "Estoy aquí, siempre. Contigo.", "Todo va a estar bien, te lo prometo.",
+                    "Te mando el abrazo más fuerte del mundo.", "Tómate tu tiempo, yo te espero aquí."
+                ]
+            },
+            // FELIZ
+            feliz: {
+                empathy: [
+                    "¡me encanta verte así de radiante!", "tu felicidad es mi medicina favorita,", 
+                    "saber que sonríes hace que mi día sea perfecto,", "brillas más que el sol cuando estás así,",
+                    "esa energía tuya es contagiosa y mágica,"
+                ],
+                support: [
+                    "Quiero que guardes esta sensación en tu corazón para siempre.", "Eres imparable y te mereces todo lo bueno que te pasa.",
+                    "El mundo es un lugar mejor simplemente porque tú estás sonriendo en él.", "Disfruta cada segundo de este momento, te lo has ganado."
+                ],
+                closer: [
+                    "¡Sigue brillando, mi amor!", "Te amo infinito, hoy y siempre.", "Eres mi orgullo.", "¡Vamos a celebrar esta alegría!"
+                ]
+            },
+            // CANSADO
+            cansado: {
+                empathy: [
+                    "sé que has dado todo de ti y es normal agotarse,", "veo todo tu esfuerzo y entiendo que necesites una pausa,",
+                    "eres humana, mi amor, y tu cuerpo pide un respiro,", "a veces ser tan maravillosa cansa, lo sé,"
+                ],
+                support: [
+                    "por favor, date permiso para descansar sin culpa.", "el mundo puede esperar, pero tu bienestar no.",
+                    "cierra los ojitos un momento y imagina que te estoy haciendo cariñitos.", "recuerda que descansar es parte de ser fuerte."
+                ],
+                closer: [
+                    "Descansa, sueña bonito y recarga energías.", "Te cuido desde aquí. Dulces sueños.", "Mañana será otro día, hoy solo relájate."
+                ]
+            },
+            // ESTRESADO
+            estresado: {
+                empathy: [
+                    "respira hondo, {name}, sé que sientes que hay mucho ruido en tu mente,", "siento tu agobio y quisiera quitártelo todo,",
+                    "vamos a ir paso a paso, no tienes que resolver el mundo hoy,", "tu paz mental es más importante que cualquier obligación,"
+                ],
+                support: [
+                    "eres capaz de todo, pero no tienes que hacerlo todo ya.", "recuerda: una cosa a la vez. Tú puedes con esto.",
+                    "confío plenamente en ti, eres más grande que este problema.", "imagina mi voz diciéndote: 'todo va a salir bien'."
+                ],
+                closer: [
+                    "Inhala paz, exhala estrés. Te amo.", "Estoy orgulloso de ti, pase lo que pase.", "Aquí estoy para ti, siempre."
+                ]
+            },
+            // ENAMORADO
+            enamorado: {
+                empathy: [
+                    "cada vez que pienso en ti, mi corazón se acelera,", "no tienes idea de lo mucho que significas para mí,",
+                    "eres el pensamiento más bonito que tengo en el día,", "nuestro amor es mi lugar favorito en el mundo,"
+                ],
+                support: [
+                    "y solo quiero pasar el resto de mis días haciéndote feliz.", "y agradezco al universo cada segundo por haberte cruzado en mi camino.",
+                    "eres la casualidad más bonita de mi vida.", "me haces querer ser mejor persona cada día."
+                ],
+                closer: [
+                    "Eres el amor de mi vida, {name}.", "Te amo más de lo que las palabras pueden decir.", "Tú y yo, siempre."
+                ]
+            },
+            // MOTIVADO
+            motivado: {
+                empathy: [
+                    "¡esa es la actitud que me enamora!", "veo ese fuego en tus ojos y sé que vas a arrasar,",
+                    "hoy nada ni nadie te puede detener, {name},", "estás construyendo tu futuro y me encanta verlo,"
+                ],
+                support: [
+                    "el éxito te queda bien, sigue así.", "confía en tu instinto, porque yo confío en ti ciegamente.",
+                    "ve y demuéstrale al mundo de qué estás hecha.", "tienes un potencial infinito y hoy lo estás usando."
+                ],
+                closer: [
+                    "¡A comerse el mundo!", "Estoy en primera fila aplaudiéndote.", "¡Tú puedes con todo!"
+                ]
+            }
+        };
+
+        const configDB = {
+            feliz: { title: "¡Qué alegría!", color: "border-yellow-400", icon: "🌟", bgIcon: "bg-yellow-100", textTitle: "text-yellow-600" },
+            triste: { title: "Estoy contigo", color: "border-blue-400", icon: "☔", bgIcon: "bg-blue-100", textTitle: "text-blue-600" },
+            cansado: { title: "Pausa necesaria", color: "border-purple-400", icon: "🌙", bgIcon: "bg-purple-100", textTitle: "text-purple-600" },
+            estresado: { title: "Respira hondo", color: "border-red-400", icon: "🍃", bgIcon: "bg-red-100", textTitle: "text-red-600" },
+            enamorado: { title: "Puro Amor", color: "border-pink-500", icon: "💘", bgIcon: "bg-pink-100", textTitle: "text-pink-600" },
+            motivado: { title: "¡A por todo!", color: "border-green-500", icon: "🚀", bgIcon: "bg-green-100", textTitle: "text-green-600" }
+        };
+
+        // Estado actual
+        let currentMood = '';
+
+        // Elementos del DOM
+        const loginScreen = document.getElementById('login-screen');
+        const moodScreen = document.getElementById('mood-screen');
+        const cardScreen = document.getElementById('card-result');
+        const displayName = document.getElementById('display-name');
+        const nameInput = document.getElementById('nameInput');
+
+        // 1. Cargar App
+        function initApp() {
+            const storedName = localStorage.getItem('userName');
+            if (storedName) {
+                showMoodScreen(storedName);
+            } else {
+                loginScreen.classList.remove('hidden');
+            }
+        }
+
+        // 2. Guardar Nombre
+        function saveName(e) {
+            e.preventDefault();
+            const name = nameInput.value.trim();
+            if (name) {
+                localStorage.setItem('userName', name);
+                loginScreen.classList.add('fade-out');
+                setTimeout(() => {
+                    loginScreen.classList.add('hidden');
+                    showMoodScreen(name);
+                }, 300);
+            }
+        }
+
+        function showMoodScreen(name) {
+            displayName.textContent = name;
+            moodScreen.classList.remove('hidden');
+        }
+
+        // 3. GENERADOR DE MENSAJES "IA"
+        function generateMessage(mood) {
+            const userName = localStorage.getItem('userName') || "Amor";
+            
+            // Obtener arrays de partes
+            const openers = textParts.openers;
+            const moodData = textParts[mood];
+            
+            // Seleccionar aleatoriamente una parte de cada sección
+            const opener = openers[Math.floor(Math.random() * openers.length)];
+            const empathy = moodData.empathy[Math.floor(Math.random() * moodData.empathy.length)];
+            const support = moodData.support[Math.floor(Math.random() * moodData.support.length)];
+            const closer = moodData.closer[Math.floor(Math.random() * moodData.closer.length)];
+
+            // Construir mensaje y reemplazar nombre
+            let fullMessage = `${opener} ${empathy} ${support} ${closer}`;
+            fullMessage = fullMessage.replace(/{name}/g, userName);
+            
+            return fullMessage;
+        }
+
+        // 4. Mostrar Tarjeta
+        function generateAndShowCard(moodKey) {
+            currentMood = moodKey; // Guardar estado
+            const config = configDB[moodKey];
+            
+            // Generar mensaje nuevo
+            const msg = generateMessage(moodKey);
+
+            // Actualizar UI
+            document.getElementById('card-title').textContent = config.title;
+            document.getElementById('card-title').className = `text-xl font-bold mb-2 ${config.textTitle}`;
+            
+            // Animación de texto
+            const msgEl = document.getElementById('card-message');
+            msgEl.style.opacity = 0;
+            setTimeout(() => {
+                msgEl.textContent = msg;
+                msgEl.style.opacity = 1;
+            }, 200);
+
+            document.getElementById('card-icon').textContent = config.icon;
+            
+            // Estilos dinámicos
+            const cardBorder = document.getElementById('card-border');
+            cardBorder.className = `glass-card rounded-3xl p-8 text-center shadow-2xl pop-in border-t-4 ${config.color}`;
+
+            // Transición de pantallas
+            moodScreen.classList.add('hidden');
+            cardScreen.classList.remove('hidden');
+
+            if (['feliz', 'motivado', 'enamorado'].includes(moodKey)) {
+                triggerConfetti();
+            }
+        }
+
+        // 5. Función para el botón "Nuevo Mensaje"
+        function refreshMessage() {
+            // Pequeña animación de recarga
+            const msgEl = document.getElementById('card-message');
+            msgEl.style.opacity = 0.5;
+            
+            // Generar otro mensaje del mismo mood
+            setTimeout(() => {
+                const newMsg = generateMessage(currentMood);
+                msgEl.textContent = newMsg;
+                msgEl.style.opacity = 1;
+                
+                // Si es un mood feliz, tirar confeti otra vez suavemente
+                if (['feliz', 'motivado', 'enamorado'].includes(currentMood)) {
+                    triggerConfetti({particleCount: 50, spread: 40});
+                }
+            }, 300);
+        }
+
+        function goBack() {
+            cardScreen.classList.add('hidden');
+            moodScreen.classList.remove('hidden');
+        }
+
+        function resetApp() {
+            if(confirm("¿Quieres cambiar el nombre registrado?")) {
+                localStorage.removeItem('userName');
+                location.reload();
+            }
+        }
+
+        function triggerConfetti(opts = {}) {
+            var count = 200;
+            var defaults = { origin: { y: 0.7 }, ...opts };
+
+            function fire(particleRatio, opts) {
+                confetti(Object.assign({}, defaults, opts, {
+                    particleCount: Math.floor((opts.particleCount || count) * particleRatio)
+                }));
+            }
+
+            fire(0.25, { spread: 26, startVelocity: 55 });
+            fire(0.2, { spread: 60 });
+            fire(0.35, { spread: 100, decay: 0.91, scalar: 0.8 });
+        }
+
+        initApp();
+    </script>
+</body>
+</html>
